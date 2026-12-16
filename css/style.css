@@ -253,3 +253,16 @@ footer {
   .site-header-inner { gap: 16px; }
   thead th, tbody td { padding: 8px 8px; }
 }
+
+/* Grafico dei Season Best per anno (pagina atleta) */
+.sb-grafico { margin: 14px 0 8px; }
+.sb-sub { color: var(--muted); font-size: 0.9rem; margin: 0 0 8px; }
+.sb-legenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.88rem; margin: 0 0 4px; }
+.sb-legenda i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.sb-box { position: relative; width: 100%; }
+.sb-box svg { display: block; overflow: visible; }
+.sb-box .sb-asse { font-size: 12px; fill: var(--muted); }
+.sb-box .sb-etichetta { font-size: 12px; fill: var(--ink); }
+.sb-box .sb-guida { stroke: var(--ink); stroke-opacity: 0.25; }
+.sb-box .sb-hit { cursor: pointer; }
+.sb-tip { position: absolute; z-index: 2; background: var(--ink); color: #fff; font-size: 0.82rem; line-height: 1.35; padding: 7px 9px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
