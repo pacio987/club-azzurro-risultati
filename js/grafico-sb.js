@@ -11,7 +11,8 @@
 
   function preparaSerie(righe) {
     const perSpec = {};
-    righe.forEach(r => { (perSpec[r.specialita] = perSpec[r.specialita] || []).push(r); });
+    // solo specialità all'aperto: le indoor restano nella tabella ma non nel grafico
+    righe.filter(r => !/^indoor\b/i.test(r.specialita)).forEach(r => { (perSpec[r.specialita] = perSpec[r.specialita] || []).push(r); });
     let specs = Object.keys(perSpec).filter(s => perSpec[s].length >= 2);
     specs.sort((a, b) => (perSpec[b].length - perSpec[a].length) || confrontaSpecialita(a, b));
     specs = specs.slice(0, MAX_SERIE).sort(confrontaSpecialita);
