@@ -1,67 +1,90 @@
 // ============================================================
-// Configurazione: ID del Google Sheet da cui leggere i dati.
-// Il foglio deve essere condiviso come "Chiunque abbia il link - Visualizzatore"
-// (o pubblicato sul web), altrimenti le richieste falliscono.
+// Origine dei dati: archivio unico dei risultati paralimpici.
+// Le pagine leggono l'app Apps Script del pannello (vista "clubazzurro"):
+// elenco della stagione, fasce e classi arrivano dalla scheda Club Azzurro
+// del Foglio, i risultati dalla scheda Risultati. Se l'app non risponde,
+// si usa la copia di riserva salvata nel sito (dati-riserva.json).
 // ============================================================
-const SHEET_ID = "1wVvXVXfBpli_hTKIDwHiT3sEOfPU2RyFmxxCn9Cuma4";
+const URL_DATI = "https://script.google.com/macros/s/AKfycbxVwnzo-EBqHz3-ewydbLcv3H0gSx8UgqMK9Ora1BZufA3v58sn9DY_5AN5Lv0di-BZ8Q/exec?p=dati&vista=clubazzurro";
 
-// Intestazioni reali di ogni scheda, definite qui invece che lette dal foglio:
-// dopo la conversione in Google Sheets, titolo/note e intestazione a volte
-// finiscono appiccicati nella stessa riga (celle unite che si comportano
-// diversamente), quindi non ci si può affidare a leggerle dal CSV.
-const CANONICAL_HEADERS = {
-  "Riepilogo": ["Atleta", "Classe/i", "Specialita'", "Tipo", "Personal Best",
-                "Data PB", "Gara PB", "Season Best", "Data SB", "Gara SB"],
-  "Risultati": ["Data", "Gara", "Specialità", "Cat.", "Sesso", "Link", "Atleta",
-                "Risultato", "Posizione", "Note", "Tipo", "Risultato numerico",
-                "Vento", "Attrezzo", "Anno", "Chiave", "ChiaveStagione", "Valido PB/SB"],
-  "Atleti": ["Atleta", "Categoria/e", "Sesso", "Anno di nascita",
-             "N. risultati importati", "Scheda personale"]
-};
-
-function csvUrl(sheetName) {
-  return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}`;
+// "BAGAINI Riccardo" -> "Bagaini Riccardo", "D'ADDA Daniele" -> "D'Adda Daniele"
+function nomeSito(nome) {
+  return String(nome || "").trim().split(/\s+/).map(p => {
+    if (p !== p.toUpperCase()) return p;
+    return p.toLowerCase().replace(/(^|['\-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
+  }).join(" ");
 }
 
-// Converte le righe grezze del CSV (array di array) in array di oggetti.
-// Trova la riga dove iniziano i dati cercando una cella che contenga "Atleta"
-// (presente nell'intestazione di ogni scheda, anche se mescolata ad altro
-// testo) e usa le intestazioni note invece di provare a interpretarle dal
-// foglio stesso.
-function rowsToObjects(rows, sheetName) {
-  const headers = CANONICAL_HEADERS[sheetName];
-  const headerIdx = rows.findIndex(r => r.some(c => (c || "").includes("Atleta")));
-  if (headerIdx === -1) return [];
-  return rows
-    .slice(headerIdx + 1)
-    .filter(r => r.some(c => (c || "").trim() !== ""))
-    .map(r => {
-      const obj = {};
-      headers.forEach((h, i) => { obj[h] = normalizeCell(r[i]); });
-      return obj;
+function numeroConVirgola(n) {
+  return n === "" || n == null ? "" : String(n).replace(".", ",");
+}
+
+let _archivio = null;
+let _stagione = { anno: "", fascia: {}, classe: {}, ids: new Set() };
+
+async function caricaArchivio() {
+  if (_archivio) return _archivio;
+  _archivio = (async () => {
+    let dati;
+    try {
+      const r = await fetch(URL_DATI, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      dati = await r.json();
+    } catch (e) {
+      console.warn("Archivio non raggiungibile, uso la copia di riserva:", e.message);
+      const r = await fetch("dati-riserva.json");
+      if (!r.ok) throw new Error("network");
+      dati = await r.json();
+    }
+    // elenco della stagione: l'anno piu' recente presente nella scheda Club Azzurro
+    const anni = [...new Set((dati.clubAzzurro || []).map(x => x.anno))].sort();
+    const anno = anni[anni.length - 1] || "";
+    (dati.clubAzzurro || []).filter(x => x.anno === anno).forEach(x => {
+      const a = dati.atleti[x.id];
+      if (!a) return;
+      const nome = nomeSito(a[0]);
+      _stagione.ids.add(nome);
+      _stagione.fascia[nome] = x.fascia;
+      _stagione.classe[nome] = x.classe;
     });
+    _stagione.anno = anno;
+    const C = {};
+    dati.colonneRisultati.forEach((c, i) => { C[c] = i; });
+    const atleti = Object.keys(dati.atleti).map(id => {
+      const a = dati.atleti[id];
+      return { id, "Atleta": nomeSito(a[0]), "Categoria/e": a[3], "Sesso": a[2], "Anno di nascita": a[1] };
+    });
+    const perId = {};
+    atleti.forEach(a => { perId[a.id] = a; });
+    const risultati = dati.risultati.map(r => {
+      const m = dati.manifestazioni[r[C.idMan]] || [];
+      const spec = r[C.specialita];
+      const atleta = perId[r[C.idAtleta]];
+      return {
+        "Data": r[C.data], "Gara": m[0] || "", "IdGara": r[C.idMan], "Specialità": spec,
+        "Cat.": r[C.classe], "Sesso": r[C.sesso] || (atleta ? atleta["Sesso"] : ""), "Link": r[C.link],
+        "Atleta": atleta ? atleta["Atleta"] : nomeSito(r[C.nome]), "Risultato": r[C.risultato],
+        "Posizione": r[C.pos], "Note": r[C.note], "Tipo": /\d+ m\b/.test(spec) ? "tempo" : "misura",
+        "Risultato numerico": r[C.num], "Vento": r[C.vento], "Attrezzo": r[C.attrezzo],
+        "Anno": (String(r[C.data]).match(/\d{4}$/) || [""])[0],
+        "Valido PB/SB": r[C.valido] ? r[C.num] : ""
+      };
+    });
+    return { "Atleti": atleti, "Risultati": risultati, generato: dati.generato };
+  })();
+  return _archivio;
 }
 
-// Rimuove a-capo interni alle celle (alcuni nomi di gara sono scritti su due righe
-// nel foglio originale) e gli spazi superflui, per una visualizzazione pulita e
-// collegamenti tra pagine affidabili.
-function normalizeCell(v) {
-  return (v || "").replace(/\s+/g, " ").trim();
-}
-
-// Scarica e interpreta una scheda del foglio. Lancia un errore descrittivo
-// se il foglio non e' raggiungibile (es. non condiviso pubblicamente).
+// Stessa interfaccia della versione precedente (che leggeva il vecchio Foglio):
+// le pagine chiedono "Atleti" o "Risultati" e ricevono righe con le stesse colonne.
 async function fetchSheet(sheetName) {
-  let resp;
+  let dati;
   try {
-    resp = await fetch(csvUrl(sheetName));
+    dati = await caricaArchivio();
   } catch (e) {
     throw new Error("network");
   }
-  if (!resp.ok) throw new Error("network");
-  const text = await resp.text();
-  const parsed = Papa.parse(text.trim(), { skipEmptyLines: false });
-  return rowsToObjects(parsed.data, sheetName);
+  return (dati[sheetName] || []).map(r => Object.assign({}, r));
 }
 
 // Converte una data in formato "gg/mm/aaaa" (o simile) in un valore
@@ -124,7 +147,8 @@ function linkToAtleta(nome) {
 // Il nome della gara da solo non basta: la stessa manifestazione si ripete
 // ogni anno con lo stesso nome, quindi aggiungiamo l'anno (ricavato dalla
 // data del risultato) per distinguere le diverse edizioni.
-function linkToGara(nome, data) {
+function linkToGara(nome, data, id) {
+  if (id) return `gara.html?id=${encodeURIComponent(id)}`;
   const anno = data ? (String(data).match(/\d{4}$/) || [])[0] : null;
   const base = `gara.html?nome=${encodeURIComponent(nome)}`;
   return anno ? `${base}&anno=${anno}` : base;
@@ -141,26 +165,7 @@ function renderState(container, message, isError) {
   container.innerHTML = `<p class="state-msg${isError ? " error" : ""}">${message}</p>`;
 }
 
-const ERROR_MSG = 'Non riesco a leggere il foglio Google. Controlla che sia condiviso come "Chiunque abbia il link - Visualizzatore" e riprova.';
-
-// ============================================================
-// Elenco ufficiale Club Azzurro: unici atleti da mostrare nella pagina Atleti.
-// Le altre pagine (Risultati, Gare, schede) restano invariate e mostrano
-// tutto lo storico.
-// ============================================================
-const ROSTER_UFFICIALE = [
-  "Bagaini Riccardo", "Bottazzini Fabio", "Calcagni Carlo", "Cicchetti Marco",
-  "Dedaj Arjola", "Dieng Ndiaga", "Filippi Giuliana Chiara", "Legnante Assunta",
-  "Loragno Francesco", "Manu Maxcel Amo", "Petrillo Valentina", "Sabatini Ambra",
-  "Tapia Oney", "Antolini Greta", "Cavallero Edoardo", "Dalla Mana Riccardo",
-  "Fascetta Giorgia", "Inga Antonella", "Morana Davide Bartolo",
-  "Poggiani Ange Bertin", "Tonetto Lorenzo", "Bona Ephrem", "Chiarlone Matteo",
-  "Cortinovis Francesco", "Di Rosa Francesco", "Diane Saliou", "Fiore Davide",
-  "Francullo Viola", "Friscia Alessia", "Imperio Francesco", "Morato Laura",
-  "Pirola Gabriele", "Zani Nicholas", "Jacome Navas Marcelo Sebastian",
-  "Vio Grandis Beatrice Maria", "Chiarizia Riccardo", "El Idrissi Mohammed Amine",
-  "Maselli Marco", "Mastrandrea Felice"
-];
+const ERROR_MSG = "Non riesco a leggere l'archivio dei risultati in questo momento. Riprova tra qualche minuto.";
 
 // Toglie accenti, spazi e punteggiatura per confrontare due nomi in modo
 // tollerante a piccole differenze di scrittura (es. "Mohamed" / "Mohammed").
@@ -185,79 +190,25 @@ function distanzaLevenshtein(a, b) {
   return d[m][n];
 }
 
-// Vero se il nome del foglio corrisponde a uno dell'elenco ufficiale, anche
-// con piccole differenze (nome completo con un secondo nome in piu', o un
-// paio di lettere diverse per un refuso di battitura).
-function nelRosterUfficiale(nomeFoglio) {
-  const key = normalizzaNome(nomeFoglio);
-  if (!key) return false;
-  return ROSTER_UFFICIALE.some(ufficiale => {
-    const u = normalizzaNome(ufficiale);
-    if (u === key) return true;
-    if (u.startsWith(key) || key.startsWith(u)) return true;
-    return distanzaLevenshtein(u, key) <= 2;
-  });
+// ============================================================
+// Elenco Club Azzurro della stagione, con fascia e classe: arrivano dalla
+// scheda Club Azzurro dell'archivio (vedi caricaArchivio). Per cambiare
+// l'elenco basta aggiungere le righe del nuovo anno in quella scheda.
+// ============================================================
+function nelRosterUfficiale(nome) {
+  return _stagione.ids.has(nome);
 }
 
-// Fascia di ciascun atleta secondo l'elenco ufficiale Club Azzurro. Chi non
-// ha una fascia assegnata (i "monitorati") viene etichettato "Interesse".
-const FASCIA_UFFICIALE = {
-  "Bagaini Riccardo": "Elite", "Bottazzini Fabio": "Elite", "Calcagni Carlo": "Elite",
-  "Cicchetti Marco": "Elite", "Dedaj Arjola": "Elite", "Dieng Ndiaga": "Elite",
-  "Filippi Giuliana Chiara": "Elite", "Legnante Assunta": "Elite", "Loragno Francesco": "Elite",
-  "Manu Maxcel Amo": "Elite", "Petrillo Valentina": "Elite", "Sabatini Ambra": "Elite",
-  "Tapia Oney": "Elite",
-  "Antolini Greta": "Top", "Cavallero Edoardo": "Top", "Dalla Mana Riccardo": "Top",
-  "Fascetta Giorgia": "Top", "Inga Antonella": "Top", "Morana Davide Bartolo": "Top",
-  "Poggiani Ange Bertin": "Top", "Tonetto Lorenzo": "Top",
-  "Bona Ephrem": "Promo", "Chiarlone Matteo": "Promo", "Cortinovis Francesco": "Promo",
-  "Di Rosa Francesco": "Promo", "Diane Saliou": "Promo", "Fiore Davide": "Promo",
-  "Francullo Viola": "Promo", "Friscia Alessia": "Promo", "Imperio Francesco": "Promo",
-  "Morato Laura": "Promo", "Pirola Gabriele": "Promo", "Zani Nicholas": "Promo",
-  "Jacome Navas Marcelo Sebastian": "Interesse", "Vio Grandis Beatrice Maria": "Interesse",
-  "Chiarizia Riccardo": "Interesse", "El Idrissi Mohammed Amine": "Interesse",
-  "Maselli Marco": "Interesse", "Mastrandrea Felice": "Interesse"
-};
-
-function fasciaAtleta(nomeFoglio) {
-  const key = normalizzaNome(nomeFoglio);
-  for (const nome in FASCIA_UFFICIALE) {
-    const u = normalizzaNome(nome);
-    if (u === key || u.startsWith(key) || key.startsWith(u) || distanzaLevenshtein(u, key) <= 2) {
-      return FASCIA_UFFICIALE[nome];
-    }
-  }
-  return "Interesse";
+function fasciaAtleta(nome) {
+  return _stagione.fascia[nome] || "";
 }
 
-// Classe attuale confermata dall'utente per ciascun atleta (fissa: se cambia,
-// va aggiornata qui a mano, non e' calcolata dal foglio).
-const CLASSE_UFFICIALE = {
-  "Bagaini Riccardo": "T47", "Bottazzini Fabio": "T64", "Calcagni Carlo": "T72",
-  "Cicchetti Marco": "T44", "Dedaj Arjola": "T11", "Dieng Ndiaga": "T20",
-  "Filippi Giuliana Chiara": "T64", "Legnante Assunta": "F11", "Loragno Francesco": "T64",
-  "Manu Maxcel Amo": "T64", "Petrillo Valentina": "T12", "Sabatini Ambra": "T63",
-  "Tapia Oney": "F11", "Antolini Greta": "T13", "Cavallero Edoardo": "T37",
-  "Dalla Mana Riccardo": "T11", "Fascetta Giorgia": "T12", "Inga Antonella": "T12",
-  "Morana Davide Bartolo": "T62", "Poggiani Ange Bertin": "T38", "Tonetto Lorenzo": "F64",
-  "Bona Ephrem": "T63", "Chiarlone Matteo": "F13", "Cortinovis Francesco": "T13",
-  "Di Rosa Francesco": "T46", "Diane Saliou": "T12", "Fiore Davide": "T72",
-  "Francullo Viola": "T13", "Friscia Alessia": "T47", "Imperio Francesco": "T64",
-  "Morato Laura": "T54", "Pirola Gabriele": "T11", "Zani Nicholas": "T33",
-  "Jacome Navas Marcelo Sebastian": "F46", "Vio Grandis Beatrice Maria": "T62",
-  "Chiarizia Riccardo": "T13", "El Idrissi Mohammed Amine": "T20",
-  "Maselli Marco": "T20", "Mastrandrea Felice": "T20"
-};
+function classeUfficiale(nome) {
+  return _stagione.classe[nome] || "";
+}
 
-function classeUfficiale(nomeFoglio) {
-  const key = normalizzaNome(nomeFoglio);
-  for (const nome in CLASSE_UFFICIALE) {
-    const u = normalizzaNome(nome);
-    if (u === key || u.startsWith(key) || key.startsWith(u) || distanzaLevenshtein(u, key) <= 2) {
-      return CLASSE_UFFICIALE[nome];
-    }
-  }
-  return "";
+function annoElenco() {
+  return _stagione.anno;
 }
 
 // Ordine di visualizzazione delle specialita' su corsa, dalla piu' breve alla

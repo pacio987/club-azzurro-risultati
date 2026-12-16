@@ -24,8 +24,8 @@
   const mappa = {};
   risultati.forEach(r => {
     const anno = (String(r["Data"]).match(/\d{4}$/) || [])[0] || "?";
-    const chiave = r["Gara"] + "|" + anno;
-    if (!mappa[chiave]) mappa[chiave] = { nome: r["Gara"], anno, data: r["Data"], atleti: new Set(), n: 0 };
+    const chiave = r["IdGara"] || (r["Gara"] + "|" + anno);
+    if (!mappa[chiave]) mappa[chiave] = { id: r["IdGara"], nome: r["Gara"], anno, data: r["Data"], atleti: new Set(), n: 0 };
     mappa[chiave].n++;
     mappa[chiave].atleti.add(r["Atleta"]);
     if (parseDateValue(r["Data"]) > parseDateValue(mappa[chiave].data)) mappa[chiave].data = r["Data"];
@@ -62,7 +62,7 @@
 
     filtered.forEach(g => {
       html += "<tr>";
-      html += `<td class="wrap"><a href="${linkToGara(g.nome, g.data)}">${escapeHtml(g.nome)}</a></td>`;
+      html += `<td class="wrap"><a href="${linkToGara(g.nome, g.data, g.id)}">${escapeHtml(g.nome)}</a></td>`;
       html += `<td>${escapeHtml(g.data)}</td>`;
       html += `<td>${g.nAtleti}</td>`;
       html += `<td>${g.n}</td>`;

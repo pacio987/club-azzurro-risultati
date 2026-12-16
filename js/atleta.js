@@ -56,11 +56,11 @@
     if (!pbSbPerSpecialita[spec]) pbSbPerSpecialita[spec] = { specialita: spec, tipo };
     const rec = pbSbPerSpecialita[spec];
     if (rec.pb === undefined || (tipo === "tempo" ? valore < rec.pb : valore > rec.pb)) {
-      rec.pb = valore; rec.dataPb = r["Data"]; rec.garaPb = r["Gara"];
+      rec.pb = valore; rec.dataPb = r["Data"]; rec.garaPb = r["Gara"]; rec.idPb = r["IdGara"];
     }
     if (annoRiga === annoCorrente &&
         (rec.sb === undefined || (tipo === "tempo" ? valore < rec.sb : valore > rec.sb))) {
-      rec.sb = valore; rec.dataSb = r["Data"]; rec.garaSb = r["Gara"];
+      rec.sb = valore; rec.dataSb = r["Data"]; rec.garaSb = r["Gara"]; rec.idSb = r["IdGara"];
     }
   });
   const speclista = Object.values(pbSbPerSpecialita)
@@ -76,10 +76,10 @@
       html += `<td>${escapeHtml(r.specialita)}</td>`;
       html += `<td class="num-cell">${escapeHtml(formatRisultato(String(r.pb), r.tipo))}</td>`;
       html += `<td>${escapeHtml(r.dataPb)}</td>`;
-      html += `<td class="wrap">${r.garaPb ? `<a href="${linkToGara(r.garaPb, r.dataPb)}">${escapeHtml(r.garaPb)}</a>` : ""}</td>`;
+      html += `<td class="wrap">${r.garaPb ? `<a href="${linkToGara(r.garaPb, r.dataPb, r.idPb)}">${escapeHtml(r.garaPb)}</a>` : ""}</td>`;
       html += `<td class="num-cell">${r.sb !== undefined ? escapeHtml(formatRisultato(String(r.sb), r.tipo)) : ""}</td>`;
       html += `<td>${escapeHtml(r.dataSb || "")}</td>`;
-      html += `<td class="wrap">${r.garaSb ? `<a href="${linkToGara(r.garaSb, r.dataSb)}">${escapeHtml(r.garaSb)}</a>` : ""}</td>`;
+      html += `<td class="wrap">${r.garaSb ? `<a href="${linkToGara(r.garaSb, r.dataSb, r.idSb)}">${escapeHtml(r.garaSb)}</a>` : ""}</td>`;
       html += "</tr>";
     });
     html += "</tbody></table></div>";
@@ -101,7 +101,7 @@
     const attuale = sbPerAnno[chiave];
     const migliore = !attuale ||
       (tipo === "tempo" ? valore < attuale.valore : valore > attuale.valore);
-    if (migliore) sbPerAnno[chiave] = { specialita: spec, tipo, anno, valore, data: r["Data"], gara: r["Gara"] };
+    if (migliore) sbPerAnno[chiave] = { specialita: spec, tipo, anno, valore, data: r["Data"], gara: r["Gara"], idGara: r["IdGara"] };
   });
   const righeSbAnno = Object.values(sbPerAnno)
     .filter(r => ORDINE_SPECIALITA.indexOf(r.specialita) >= 0)
@@ -121,7 +121,7 @@
       html += `<td>${r.anno}</td>`;
       html += `<td class="num-cell">${escapeHtml(formatRisultato(String(r.valore), r.tipo))}</td>`;
       html += `<td>${escapeHtml(r.data)}</td>`;
-      html += `<td class="wrap">${r.gara ? `<a href="${linkToGara(r.gara, r.data)}">${escapeHtml(r.gara)}</a>` : ""}</td>`;
+      html += `<td class="wrap">${r.gara ? `<a href="${linkToGara(r.gara, r.data, r.idGara)}">${escapeHtml(r.gara)}</a>` : ""}</td>`;
       html += "</tr>";
     });
     html += "</tbody></table></div>";
@@ -138,7 +138,7 @@
     storico.forEach(r => {
       html += `<tr class="${rowClass(r)}">`;
       html += `<td>${escapeHtml(r["Data"])}</td>`;
-      html += `<td class="wrap">${r["Gara"] ? `<a href="${linkToGara(r["Gara"], r["Data"])}">${escapeHtml(r["Gara"])}</a>` : ""}</td>`;
+      html += `<td class="wrap">${r["Gara"] ? `<a href="${linkToGara(r["Gara"], r["Data"], r["IdGara"])}">${escapeHtml(r["Gara"])}</a>` : ""}</td>`;
       html += `<td>${escapeHtml(r["Specialità"])}</td>`;
       html += `<td class="num-cell">${escapeHtml(r["Risultato"])}</td>`;
       html += `<td>${escapeHtml(formatVento(r["Vento"]))}</td>`;

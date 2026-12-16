@@ -70,7 +70,7 @@
     filtered.slice(0, 1000).forEach(r => {
       html += `<tr class="${rowClass(r)}">`;
       html += `<td>${escapeHtml(r["Data"])}</td>`;
-      html += `<td class="wrap">${r["Gara"] ? `<a href="${linkToGara(r["Gara"], r["Data"])}">${escapeHtml(r["Gara"])}</a>` : ""}</td>`;
+      html += `<td class="wrap">${r["Gara"] ? `<a href="${linkToGara(r["Gara"], r["Data"], r["IdGara"])}">${escapeHtml(r["Gara"])}</a>` : ""}</td>`;
       html += `<td>${escapeHtml(r["Specialità"])}</td>`;
       html += `<td>${escapeHtml(r["Cat."])}</td>`;
       html += `<td>${escapeHtml(r["Sesso"])}</td>`;
