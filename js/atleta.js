@@ -1,6 +1,10 @@
 (async function () {
   const content = document.getElementById("content");
   const nome = qs("nome");
+  if (qs("tutti")) {
+    const back = document.querySelector(".back-link");
+    if (back) { back.href = "radar.html"; back.textContent = "← Radar"; }
+  }
 
   if (!nome) {
     renderState(content, 'Nessun atleta indicato. Torna al <a href="index.html">Riepilogo</a> e scegline uno.', true);

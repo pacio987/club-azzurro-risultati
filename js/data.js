@@ -5,7 +5,10 @@
 // del Foglio, i risultati dalla scheda Risultati. Se l'app non risponde,
 // si usa la copia di riserva salvata nel sito (dati-riserva.json).
 // ============================================================
-const URL_DATI = "https://script.google.com/macros/s/AKfycbxVwnzo-EBqHz3-ewydbLcv3H0gSx8UgqMK9Ora1BZufA3v58sn9DY_5AN5Lv0di-BZ8Q/exec?p=dati&vista=clubazzurro";
+// La scheda di un atleta aperta dal Radar (tutti=1) legge tutto l'archivio, perché
+// l'atleta può non essere nel Club Azzurro.
+const URL_DATI = "https://script.google.com/macros/s/AKfycbxVwnzo-EBqHz3-ewydbLcv3H0gSx8UgqMK9Ora1BZufA3v58sn9DY_5AN5Lv0di-BZ8Q/exec?p=dati&vista="
+  + (new URLSearchParams(window.location.search).get("tutti") ? "tutto" : "clubazzurro");
 
 // "BAGAINI Riccardo" -> "Bagaini Riccardo", "D'ADDA Daniele" -> "D'Adda Daniele"
 function nomeSito(nome) {
@@ -190,8 +193,8 @@ function formatVento(valore) {
   return segno + Math.abs(num).toFixed(1).replace(".", ",");
 }
 
-function linkToAtleta(nome) {
-  return `atleta.html?nome=${encodeURIComponent(nome)}`;
+function linkToAtleta(nome, tutti) {
+  return `atleta.html?nome=${encodeURIComponent(nome)}` + (tutti ? "&tutti=1" : "");
 }
 // Il nome della gara da solo non basta: la stessa manifestazione si ripete
 // ogni anno con lo stesso nome, quindi aggiungiamo l'anno (ricavato dalla

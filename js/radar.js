@@ -76,7 +76,7 @@ const numeroClasse = c => (String(c || "").match(/\d+/) || [""])[0];
     if (!vis.length) { renderState(box, "Nessun atleta corrisponde ai filtri."); return; }
     box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Atleta</th><th>Anno</th><th>Gara MES</th><th>Classe</th><th>Risultato</th><th>MES</th><th>% MES</th><th>Data</th><th>Manifestazione</th><th></th></tr></thead><tbody>'
       + vis.map(x => {
-        const nome = x.ca ? '<a href="' + linkToAtleta(x.nome) + '">' + escapeHtml(x.nome) + '</a>' : escapeHtml(x.nome);
+        const nome = '<a href="' + linkToAtleta(x.nome, !x.ca) + '">' + escapeHtml(x.nome) + '</a>';
         const eta = x.anno ? escapeHtml(x.anno) + ' <span style="color:var(--muted)">(' + (annoOggi + 1 - x.anno) + ' nel ' + (annoOggi + 1) + ')</span>' : '';
         const ris = escapeHtml(x.risultato) + (x.vento ? ' <span style="color:var(--muted)">(' + escapeHtml(x.vento) + ')</span>' : '');
         const gara = x.link ? '<a href="' + escapeHtml(x.link) + '" target="_blank" rel="noopener">' + escapeHtml(x.gare || "risultati") + '</a>' : escapeHtml(x.gare);
