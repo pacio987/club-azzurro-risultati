@@ -19,23 +19,36 @@ function numeroConVirgola(n) {
   return n === "" || n == null ? "" : String(n).replace(".", ",");
 }
 
+// Scarica i dati dall'app; li tiene in memoria nella scheda del browser per 10 minuti,
+// cosi' passando da una pagina all'altra non si riscaricano. Se l'app non risponde,
+// usa la copia di riserva salvata nel sito.
+async function caricaJSON(url, riserva) {
+  const chiave = "archivio:" + url;
+  try {
+    const salvato = JSON.parse(sessionStorage.getItem(chiave) || "null");
+    if (salvato && Date.now() - salvato.t < 10 * 60 * 1000) return salvato.d;
+  } catch (e) { /* niente memoria disponibile */ }
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    try { sessionStorage.setItem(chiave, JSON.stringify({ t: Date.now(), d })); } catch (e) { /* troppo grande: pazienza */ }
+    return d;
+  } catch (e) {
+    console.warn("Archivio non raggiungibile, uso la copia di riserva:", e.message);
+    const r = await fetch(riserva);
+    if (!r.ok) throw new Error("network");
+    return r.json();
+  }
+}
+
 let _archivio = null;
 let _stagione = { anno: "", fascia: {}, classe: {}, ids: new Set() };
 
 async function caricaArchivio() {
   if (_archivio) return _archivio;
   _archivio = (async () => {
-    let dati;
-    try {
-      const r = await fetch(URL_DATI, { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      dati = await r.json();
-    } catch (e) {
-      console.warn("Archivio non raggiungibile, uso la copia di riserva:", e.message);
-      const r = await fetch("dati-riserva.json");
-      if (!r.ok) throw new Error("network");
-      dati = await r.json();
-    }
+    const dati = await caricaJSON(URL_DATI, "dati-riserva.json");
     // elenco della stagione: l'anno piu' recente presente nella scheda Club Azzurro
     const anni = [...new Set((dati.clubAzzurro || []).map(x => x.anno))].sort();
     const anno = anni[anni.length - 1] || "";
@@ -62,7 +75,7 @@ async function caricaArchivio() {
       const atleta = perId[r[C.idAtleta]];
       return {
         "Data": r[C.data], "Gara": m[0] || "", "IdGara": r[C.idMan], "Specialità": spec,
-        "Cat.": r[C.classe], "Sesso": r[C.sesso] || (atleta ? atleta["Sesso"] : ""), "Link": r[C.link],
+        "Cat.": r[C.classe], "Sesso": (atleta && atleta["Sesso"]) || r[C.sesso], "Link": r[C.link],
         "Atleta": atleta ? atleta["Atleta"] : nomeSito(r[C.nome]), "Risultato": r[C.risultato],
         "Posizione": r[C.pos], "Note": r[C.note], "Tipo": /\d+ m\b/.test(spec) ? "tempo" : "misura",
         "Risultato numerico": r[C.num], "Vento": r[C.vento], "Attrezzo": r[C.attrezzo],
