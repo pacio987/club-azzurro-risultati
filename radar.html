@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar · Club Azzurro</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.95rem; padding: 0 4px; }
+  .pct { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.05rem; }
+  .pct-bar { display: inline-block; vertical-align: middle; width: 70px; height: 6px; background: #e6e2d8; margin-left: 8px; position: relative; }
+  .pct-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--azzurro); }
+  tr.mes-ok .pct { color: var(--gold); }
+  tr.mes-ok .pct-bar i { background: var(--gold); }
+  tr.mes-ok td:first-child { background-image: linear-gradient(to right, var(--gold) 3px, transparent 0); }
+  .tag { font-size: 0.78rem; padding: 1px 6px; border-radius: 2px; white-space: nowrap; }
+  .tag.ca { background: var(--azzurro-light); color: var(--azzurro); }
+  .tag.mon { background: #eceae4; color: #4a4d52; }
+  .tag.em { background: var(--gold-light); color: #6b5418; font-weight: 600; }
+  .info-box { background: #fff; border: 1px solid var(--line); padding: 12px 16px; margin: 0 0 18px; font-size: 0.92rem; color: var(--muted); }
+  .info-box strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="wordmark">CLUB <span>AZZURRO</span></div>
+    <nav class="site-nav">
+      <a href="index.html">Atleti</a>
+      <a href="risultati.html">Risultati</a>
+      <a href="gare.html">Gare</a>
+      <a href="radar.html" class="active">Radar</a>
+      <a href="risorse.html">Risorse</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title" id="titolo">Radar</h1>
+  <p class="page-subtitle" id="sottotitolo">Gli atleti vicini al MES: tutti gli atleti dell'archivio, Club Azzurro e non, con il miglior risultato valido nella finestra di qualificazione confrontato con il MES della loro gara.</p>
+  <div class="info-box" id="info">Carico i dati…</div>
+
+  <div class="controls">
+    <input type="search" id="search" placeholder="Cerca atleta…" aria-label="Cerca atleta">
+    <select id="filter-sex" aria-label="Filtra per sesso"><option value="">Uomini e donne</option><option value="M">Uomini</option><option value="F">Donne</option></select>
+    <select id="filter-spec" aria-label="Filtra per specialità"><option value="">Tutte le specialità</option></select>
+    <select id="filter-gruppo" aria-label="Filtra per gruppo">
+      <option value="">Tutti gli atleti</option>
+      <option value="em">Solo emergenti</option>
+      <option value="mon">Solo monitorati fuori dal Club Azzurro</option>
+      <option value="ca">Solo Club Azzurro</option>
+    </select>
+    <label class="toggle"><input type="checkbox" id="filter-mes"> Solo MES raggiunto</label>
+  </div>
+  <div class="legend">
+    <span><i class="swatch gold"></i> MES raggiunto (100% o più)</span>
+    <span><span class="tag ca">Elite / Top / …</span> nell'elenco Club Azzurro della stagione</span>
+    <span><span class="tag mon">monitorato</span> nel monitoraggio grandi eventi, ma non nel Club Azzurro</span>
+    <span><span class="tag em">emergente</span> né Club Azzurro né monitoraggio</span>
+  </div>
+  <p class="result-count" id="count"></p>
+
+  <div id="table-container"><p class="state-msg">Carico i risultati…</p></div>
+</main>
+
+<footer>Club Azzurro — nazionale italiana di atletica leggera paralimpica</footer>
+
+<script src="js/data.js"></script>
+<script src="js/radar.js"></script>
+</body>
+</html>
