@@ -12,7 +12,7 @@
   .pct-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--azzurro); }
   tr.mes-ok .pct { color: var(--gold); }
   tr.mes-ok .pct-bar i { background: var(--gold); }
-  tr.mes-ok td:first-child { background-image: linear-gradient(to right, var(--gold) 3px, transparent 0); }
+  tr.ca-row td:first-child { background-image: linear-gradient(to right, var(--gold) 3px, transparent 0); }
   .tag { font-size: 0.78rem; padding: 1px 6px; border-radius: 2px; white-space: nowrap; }
   .tag.ca { background: var(--azzurro-light); color: var(--azzurro); }
   .tag.mon { background: #eceae4; color: #4a4d52; }
@@ -54,7 +54,8 @@
     <label class="toggle"><input type="checkbox" id="filter-mes"> Solo MES raggiunto</label>
   </div>
   <div class="legend">
-    <span><i class="swatch gold"></i> MES raggiunto (100% o più)</span>
+    <span><i class="swatch gold" style="width:3px;height:12px"></i> atleta del Club Azzurro</span>
+    <span><strong style="color:var(--gold)">100%</strong> in oro: MES raggiunto</span>
     <span><span class="tag ca">Elite / Top / …</span> nell'elenco Club Azzurro della stagione</span>
     <span><span class="tag mon">monitorato</span> nel monitoraggio grandi eventi, ma non nel Club Azzurro</span>
     <span><span class="tag em">emergente</span> né Club Azzurro né monitoraggio</span>

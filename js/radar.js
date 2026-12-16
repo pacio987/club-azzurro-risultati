@@ -81,7 +81,7 @@ const numeroClasse = c => (String(c || "").match(/\d+/) || [""])[0];
         const ris = escapeHtml(x.risultato) + (x.vento ? ' <span style="color:var(--muted)">(' + escapeHtml(x.vento) + ')</span>' : '');
         const gara = x.link ? '<a href="' + escapeHtml(x.link) + '" target="_blank" rel="noopener">' + escapeHtml(x.gare || "risultati") + '</a>' : escapeHtml(x.gare);
         const tag = x.ca ? '<span class="tag ca">' + escapeHtml(x.ca) + '</span>' : x.mon ? '<span class="tag mon">monitorato</span>' : '<span class="tag em">emergente</span>';
-        return '<tr class="' + (x.pct >= 100 ? 'mes-ok' : '') + '"><td class="wrap">' + nome + '</td><td>' + eta + '</td><td>' + escapeHtml(x.gara) + '</td><td>' + escapeHtml(x.classe) + '</td>'
+        return '<tr class="' + [x.pct >= 100 ? 'mes-ok' : '', x.ca ? 'ca-row' : ''].join(' ').trim() + '"><td class="wrap">' + nome + '</td><td>' + eta + '</td><td>' + escapeHtml(x.gara) + '</td><td>' + escapeHtml(x.classe) + '</td>'
           + '<td class="num-cell">' + ris + '</td><td class="num-cell">' + escapeHtml(x.mes) + '</td>'
           + '<td><span class="pct">' + x.pct.toFixed(1).replace(".", ",") + '%</span><span class="pct-bar"><i style="width:' + Math.min(100, Math.max(0, (x.pct - soglia) / (100 - soglia) * 100)) + '%"></i></span></td>'
           + '<td>' + escapeHtml(x.data) + '</td><td class="wrap">' + gara + (x.luogo ? ' <span style="color:var(--muted)">· ' + escapeHtml(x.luogo) + '</span>' : '') + '</td><td>' + tag + '</td></tr>';
