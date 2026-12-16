@@ -148,7 +148,10 @@ function segnaPbSb(risultati) {
 
 // Testo della colonna Note con la sigla PB/SB automatica, se non è già scritta
 function noteConSegno(r) {
-  const n = r["Note"] || "", s = r["Segno"] || "";
+  let n = r["Note"] || "";
+  const s = r["Segno"] || "";
+  // un record (WR, RE, RI, MP, PI) è già anche PB e SB: le due sigle non si aggiungono
+  if (/\b(WR|RE|RI|MP|PI)\b/.test(n)) return n.replace(/\s*\b(PB|SB)\b/g, "").trim();
   if (!s || new RegExp("\\b" + s + "\\b").test(n)) return n;
   return n ? n + " " + s : s;
 }
