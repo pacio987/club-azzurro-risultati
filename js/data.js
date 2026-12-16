@@ -162,7 +162,7 @@ function rigaEvidenziata(note, segno) {
   const n = (note || "") + " " + (segno || "");
   if (/\bWR\b/.test(n)) return "is-wr";
   if (/\bRE\b/.test(n)) return "is-re";
-  if (/\bRI\b/.test(n)) return "is-ri";
+  if (/\b(RI|MP)\b/.test(n)) return "is-ri"; // la MP ha lo stesso colore del record italiano
   if (/\bPB\b/.test(n)) return "is-pb";
   if (/\bSB\b/.test(n)) return "is-sb";
   return "";
