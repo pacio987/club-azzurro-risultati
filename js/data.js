@@ -74,7 +74,7 @@ async function caricaArchivio() {
       const spec = r[C.specialita];
       const atleta = perId[r[C.idAtleta]];
       return {
-        "Data": r[C.data], "Gara": m[0] || "", "IdGara": r[C.idMan], "Specialità": spec,
+        "Data": r[C.data], "Gara": m[0] || "", "Luogo": m[3] || "", "IdGara": r[C.idMan], "Specialità": spec,
         "Cat.": r[C.classe], "Sesso": (atleta && atleta["Sesso"]) || r[C.sesso], "Link": r[C.link],
         "Atleta": atleta ? atleta["Atleta"] : nomeSito(r[C.nome]), "Risultato": r[C.risultato],
         "Posizione": r[C.pos], "Note": r[C.note], "Tipo": /\d+ m\b/.test(spec) ? "tempo" : "misura",
@@ -83,6 +83,7 @@ async function caricaArchivio() {
         "Valido PB/SB": r[C.valido] ? r[C.num] : ""
       };
     });
+    segnaPbSb(risultati);
     return { "Atleti": atleti, "Risultati": risultati, generato: dati.generato };
   })();
   return _archivio;
@@ -114,10 +115,45 @@ function qs(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
+// PB e SB automatici: per ogni atleta e specialità, in ordine di data, un risultato
+// valido è PB se migliora il miglior risultato precedente dell'archivio, SB se
+// migliora il migliore della stessa stagione (il primo risultato in assoluto e il
+// primo della stagione non vengono segnati, perché non c'è un confronto).
+function segnaPbSb(risultati) {
+  const gruppi = {};
+  risultati.forEach(r => {
+    if (!r["Valido PB/SB"]) return;
+    const v = parseFloat(String(r["Valido PB/SB"]).replace(",", "."));
+    if (isNaN(v)) return;
+    r._v = v;
+    (gruppi[r["Atleta"] + "|" + r["Specialità"]] = gruppi[r["Atleta"] + "|" + r["Specialità"]] || []).push(r);
+  });
+  Object.values(gruppi).forEach(lista => {
+    lista.sort((a, b) => parseDateValue(a["Data"]) - parseDateValue(b["Data"]));
+    const tempo = lista[0]["Tipo"] === "tempo";
+    const meglio = (a, b) => tempo ? a < b : a > b;
+    let pb = null; const sb = {};
+    lista.forEach(r => {
+      const anno = r["Anno"];
+      if (pb !== null && meglio(r._v, pb)) r["Segno"] = "PB";
+      else if (sb[anno] !== undefined && meglio(r._v, sb[anno])) r["Segno"] = "SB";
+      if (pb === null || meglio(r._v, pb)) pb = r._v;
+      if (sb[anno] === undefined || meglio(r._v, sb[anno])) sb[anno] = r._v;
+    });
+  });
+}
+
+// Testo della colonna Note con la sigla PB/SB automatica, se non è già scritta
+function noteConSegno(r) {
+  const n = r["Note"] || "", s = r["Segno"] || "";
+  if (!s || new RegExp("\\b" + s + "\\b").test(n)) return n;
+  return n ? n + " " + s : s;
+}
+
 // Determina l'evidenziazione della riga in base alle sigle scritte nella
-// colonna Note: priorita' dal record piu' importante al piu' comune.
-function rigaEvidenziata(note) {
-  const n = note || "";
+// colonna Note e a quella automatica PB/SB: priorita' dal record piu' importante al piu' comune.
+function rigaEvidenziata(note, segno) {
+  const n = (note || "") + " " + (segno || "");
   if (/\bWR\b/.test(n)) return "is-wr";
   if (/\bRE\b/.test(n)) return "is-re";
   if (/\bRI\b/.test(n)) return "is-ri";

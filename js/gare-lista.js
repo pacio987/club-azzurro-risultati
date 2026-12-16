@@ -25,7 +25,7 @@
   risultati.forEach(r => {
     const anno = (String(r["Data"]).match(/\d{4}$/) || [])[0] || "?";
     const chiave = r["IdGara"] || (r["Gara"] + "|" + anno);
-    if (!mappa[chiave]) mappa[chiave] = { id: r["IdGara"], nome: r["Gara"], anno, data: r["Data"], atleti: new Set(), n: 0 };
+    if (!mappa[chiave]) mappa[chiave] = { id: r["IdGara"], nome: r["Gara"], luogo: r["Luogo"] || "", anno, data: r["Data"], atleti: new Set(), n: 0 };
     mappa[chiave].n++;
     mappa[chiave].atleti.add(r["Atleta"]);
     if (parseDateValue(r["Data"]) > parseDateValue(mappa[chiave].data)) mappa[chiave].data = r["Data"];
@@ -34,12 +34,13 @@
 
   function render() {
     const q = searchEl.value.trim().toLowerCase();
-    let filtered = gare.filter(g => !q || g.nome.toLowerCase().includes(q));
+    let filtered = gare.filter(g => !q || (g.nome + " " + g.luogo).toLowerCase().includes(q));
 
     filtered.sort((a, b) => {
       let va = a[sortKey], vb = b[sortKey];
       if (sortKey === "Data") { va = parseDateValue(a.data); vb = parseDateValue(b.data); }
       else if (sortKey === "nome") { va = a.nome; vb = b.nome; }
+      else if (sortKey === "luogo") { va = a.luogo; vb = b.luogo; }
       else if (sortKey === "n" || sortKey === "nAtleti") { va = a[sortKey]; vb = b[sortKey]; }
       if (va < vb) return -1 * sortDir;
       if (va > vb) return 1 * sortDir;
@@ -53,7 +54,7 @@
       return;
     }
 
-    const cols = [["nome", "Gara"], ["Data", "Data"], ["nAtleti", "Atleti"], ["n", "Risultati"]];
+    const cols = [["nome", "Gara"], ["Data", "Data"], ["luogo", "Luogo"], ["nAtleti", "Atleti"], ["n", "Risultati"]];
     let html = '<div class="table-wrap"><table><thead><tr>';
     cols.forEach(([key, label]) => {
       html += `<th data-key="${key}" class="${key === sortKey ? "sorted" : ""}">${label}</th>`;
@@ -64,6 +65,7 @@
       html += "<tr>";
       html += `<td class="wrap"><a href="${linkToGara(g.nome, g.data, g.id)}">${escapeHtml(g.nome)}</a></td>`;
       html += `<td>${escapeHtml(g.data)}</td>`;
+      html += `<td>${escapeHtml(g.luogo)}</td>`;
       html += `<td>${g.nAtleti}</td>`;
       html += `<td>${g.n}</td>`;
       html += "</tr>";

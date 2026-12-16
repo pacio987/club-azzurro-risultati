@@ -29,14 +29,16 @@
   }
 
   function rowClass(r) {
-    return rigaEvidenziata(r["Note"]);
+    return rigaEvidenziata(r["Note"], r["Segno"]);
   }
 
   const data = righe[0]["Data"];
+  const luogo = righe[0]["Luogo"];
 
   let html = `<h1 class="page-title">${escapeHtml(nome)}</h1>`;
   html += '<p class="page-subtitle">';
   if (data) html += `${escapeHtml(data)} · `;
+  if (luogo) html += `${escapeHtml(luogo)} · `;
   html += `${righe.length} risultati dei tuoi atleti`;
   html += "</p>";
 
@@ -53,7 +55,7 @@
     html += `<td class="num-cell">${escapeHtml(r["Risultato"])}</td>`;
     html += `<td>${escapeHtml(formatVento(r["Vento"]))}</td>`;
     html += `<td>${escapeHtml(r["Posizione"])}</td>`;
-    html += `<td class="note-cell">${escapeHtml(r["Note"])}</td>`;
+    html += `<td class="note-cell">${escapeHtml(noteConSegno(r))}</td>`;
     html += `<td>${r["Link"] ? `<a href="${escapeHtml(r["Link"])}" target="_blank" rel="noopener">link</a>` : ""}</td>`;
     html += "</tr>";
   });

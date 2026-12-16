@@ -27,14 +27,14 @@
 
   function matches(r) {
     const q = searchEl.value.trim().toLowerCase();
-    if (q && !`${r["Atleta"]} ${r["Gara"]}`.toLowerCase().includes(q)) return false;
+    if (q && !`${r["Atleta"]} ${r["Gara"]} ${r["Luogo"]}`.toLowerCase().includes(q)) return false;
     if (specEl.value && r["Specialità"] !== specEl.value) return false;
     if (yearEl.value && !r["Data"].endsWith(yearEl.value)) return false;
     return true;
   }
 
   function rowClass(r) {
-    return rigaEvidenziata(r["Note"]);
+    return rigaEvidenziata(r["Note"], r["Segno"]);
   }
 
   function render() {
@@ -56,7 +56,7 @@
     }
 
     const cols = [
-      ["Data", "Data"], ["Gara", "Gara"], ["Specialità", "Specialità"], ["Cat.", "Cat."],
+      ["Data", "Data"], ["Luogo", "Luogo"], ["Gara", "Gara"], ["Specialità", "Specialità"], ["Cat.", "Cat."],
       ["Sesso", "Sesso"], ["Atleta", "Atleta"], ["Risultato", "Risultato"],
       ["Vento", "Vento"], ["Note", "Note"], ["Link", "Link"]
     ];
@@ -70,6 +70,7 @@
     filtered.slice(0, 1000).forEach(r => {
       html += `<tr class="${rowClass(r)}">`;
       html += `<td>${escapeHtml(r["Data"])}</td>`;
+      html += `<td>${escapeHtml(r["Luogo"])}</td>`;
       html += `<td class="wrap">${r["Gara"] ? `<a href="${linkToGara(r["Gara"], r["Data"], r["IdGara"])}">${escapeHtml(r["Gara"])}</a>` : ""}</td>`;
       html += `<td>${escapeHtml(r["Specialità"])}</td>`;
       html += `<td>${escapeHtml(r["Cat."])}</td>`;
@@ -77,7 +78,7 @@
       html += `<td class="wrap"><a href="${linkToAtleta(r["Atleta"])}">${escapeHtml(r["Atleta"])}</a></td>`;
       html += `<td class="num-cell">${escapeHtml(r["Risultato"])}</td>`;
       html += `<td>${escapeHtml(formatVento(r["Vento"]))}</td>`;
-      html += `<td class="note-cell">${escapeHtml(r["Note"])}</td>`;
+      html += `<td class="note-cell">${escapeHtml(noteConSegno(r))}</td>`;
       html += `<td>${r["Link"] ? `<a href="${escapeHtml(r["Link"])}" target="_blank" rel="noopener">link</a>` : ""}</td>`;
       html += "</tr>";
     });
