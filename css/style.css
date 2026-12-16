@@ -262,7 +262,9 @@ footer {
 .sb-box { position: relative; width: 100%; }
 .sb-box svg { display: block; overflow: visible; }
 .sb-box .sb-asse { font-size: 12px; fill: var(--muted); }
-.sb-box .sb-etichetta { font-size: 12px; fill: var(--ink); }
 .sb-box .sb-guida { stroke: var(--ink); stroke-opacity: 0.25; }
 .sb-box .sb-hit { cursor: pointer; }
 .sb-tip { position: absolute; z-index: 2; background: var(--ink); color: #fff; font-size: 0.82rem; line-height: 1.35; padding: 7px 9px; border-radius: 3px; white-space: nowrap; pointer-events: none; }
+.sb-tip-riga { margin-top: 3px; }
+.sb-tip-riga i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.sb-tip-luogo { display: block; color: #c9ccd2; margin-left: 15px; font-size: 0.76rem; }

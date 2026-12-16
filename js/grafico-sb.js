@@ -2,10 +2,10 @@
 // Ogni linea è una specialità; il valore è la percentuale del PB in quella specialità
 // (corse: PB / SB, salti e lanci: SB / PB), così la linea sale quando la prestazione migliora
 // e specialità diverse stanno sullo stesso asse. Si disegna solo per le specialità con almeno
-// due stagioni, al massimo quattro (quelle con più stagioni).
+// due stagioni, al massimo sei (quelle con più stagioni); i colori sono spiegati nella legenda sopra il grafico.
 (function () {
-  const COLORI = ["#257de0", "#f47230", "#00b894", "#f2a600"];
-  const MAX_SERIE = 4;
+  const COLORI = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"];
+  const MAX_SERIE = 6;
 
   function percentuale(n) { return n.toFixed(1).replace(".", ","); }
 
@@ -35,7 +35,7 @@
 
   function disegna(box, serie) {
     const W = Math.max(300, box.clientWidth), stretto = W < 520;
-    const H = stretto ? 230 : 280, L = 44, R = stretto ? 58 : 70, T = 12, B = 28;
+    const H = stretto ? 230 : 280, L = 44, R = 18, T = 12, B = 28;
     const anni = serie.flatMap(s => s.punti.map(p => p.anno));
     const a0 = Math.min(...anni), a1 = Math.max(...anni);
     const minPct = Math.min(...serie.flatMap(s => s.punti.map(p => p.pct)));
@@ -51,38 +51,33 @@
     }
     const passoAnni = stretto && a1 - a0 > 6 ? 2 : 1;
     for (let a = a0; a <= a1; a += passoAnni) s += `<text x="${X(a)}" y="${H - 8}" text-anchor="middle" class="sb-asse">${a}</text>`;
-    const etichette = [];
-    serie.forEach((se, i) => {
-      s += `<polyline fill="none" stroke="${se.colore}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${se.punti.map(p => X(p.anno) + "," + Y(p.pct)).join(" ")}"/>`;
-      se.punti.forEach((p, j) => {
-        s += `<circle cx="${X(p.anno)}" cy="${Y(p.pct)}" r="4.5" fill="${se.colore}" stroke="#fff" stroke-width="2"/>`
-          + `<circle class="sb-hit" data-s="${i}" data-p="${j}" cx="${X(p.anno)}" cy="${Y(p.pct)}" r="11" fill="transparent"/>`;
-      });
-      const ult = se.punti[se.punti.length - 1];
-      etichette.push({ testo: se.specialita, x: X(ult.anno) + 9, y: Y(ult.pct) + 4 });
-    });
-    // etichette a fine linea: se due cadono sullo stesso anno e troppo vicine, si scostano
-    etichette.sort((a, b) => a.y - b.y);
-    etichette.forEach((e, i) => {
-      const prec = etichette.slice(0, i).filter(x => Math.abs(x.x - e.x) < 1).pop();
-      if (prec && e.y - prec.y < 14) e.y = prec.y + 14;
-      s += `<text x="${e.x}" y="${e.y}" class="sb-etichetta">${escapeHtml(e.testo)}</text>`;
-    });
     s += `<line class="sb-guida" pointer-events="none" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>`;
+    serie.forEach(se => {
+      s += `<polyline fill="none" stroke="${se.colore}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${se.punti.map(p => X(p.anno) + "," + Y(p.pct)).join(" ")}"/>`;
+      se.punti.forEach(p => { s += `<circle cx="${X(p.anno)}" cy="${Y(p.pct)}" r="4.5" fill="${se.colore}" stroke="#fff" stroke-width="2"/>`; });
+    });
+    // una fascia invisibile per ogni anno: passandoci sopra si vedono insieme tutte le specialità di quell'anno,
+    // anche quando i punti sono uno sopra l'altro (per esempio tutti al PB nell'ultimo anno)
+    const meta = a0 === a1 ? (W - L - R) / 2 : (W - L - R) / (a1 - a0) / 2;
+    for (let a = a0; a <= a1; a++) {
+      if (!serie.some(se => se.punti.some(p => p.anno === a))) continue;
+      s += `<rect class="sb-hit" data-a="${a}" x="${X(a) - meta}" y="${T}" width="${meta * 2}" height="${H - T - B}" fill="transparent"/>`;
+    }
     box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Season Best per anno, in percentuale del PB">${s}</svg><div class="sb-tip" hidden></div>`;
 
     const svg = box.querySelector("svg"), tip = box.querySelector(".sb-tip"), guida = box.querySelector(".sb-guida");
     function mostra(el) {
-      const se = serie[+el.dataset.s], p = se.punti[+el.dataset.p];
-      const cx = +el.getAttribute("cx"), cy = +el.getAttribute("cy");
-      tip.innerHTML = `<strong>${escapeHtml(se.specialita)} · SB ${p.anno}</strong><br>`
-        + `${escapeHtml(formatRisultato(String(p.valore), se.tipo))} · ${percentuale(p.pct)}% del PB (${escapeHtml(formatRisultato(String(se.pb), se.tipo))})<br>`
-        + `${escapeHtml(p.luogo || "")}${p.luogo && p.data ? ", " : ""}${escapeHtml(p.data || "")}`;
+      const a = +el.dataset.a, cx = X(a);
+      const righe = serie.map(se => ({ se, p: se.punti.find(p => p.anno === a) })).filter(x => x.p)
+        .sort((x, y) => y.p.pct - x.p.pct);
+      tip.innerHTML = `<strong>Season Best ${a}</strong>` + righe.map(x =>
+        `<div class="sb-tip-riga"><i style="background:${x.se.colore}"></i>${escapeHtml(x.se.specialita)}: <strong>${escapeHtml(formatRisultato(String(x.p.valore), x.se.tipo))}</strong>`
+        + ` · ${x.p.valore === x.se.pb ? "PB" : percentuale(x.p.pct) + "% del PB"}`
+        + `<span class="sb-tip-luogo">${escapeHtml(x.p.luogo || "")}${x.p.luogo && x.p.data ? ", " : ""}${escapeHtml(x.p.data || "")}</span></div>`).join("");
       tip.hidden = false;
-      const w = tip.offsetWidth, h = tip.offsetHeight;
+      const w = tip.offsetWidth;
       let left = cx + 14; if (left + w > W) left = cx - 14 - w; if (left < 0) left = 0;
-      let top = cy + 12; if (top + h > H) top = cy - 12 - h;
-      tip.style.left = left + "px"; tip.style.top = top + "px";
+      tip.style.left = left + "px"; tip.style.top = T + "px";
       guida.setAttribute("x1", cx); guida.setAttribute("x2", cx); guida.setAttribute("visibility", "visible");
     }
     function nascondi() { tip.hidden = true; guida.setAttribute("visibility", "hidden"); }
@@ -100,7 +95,7 @@
     if (!serie.length) return "";
     window._serieSb = serie;
     return '<div class="sb-grafico">'
-      + '<p class="sb-sub">Ogni linea è una specialità; in alto il PB (100%): la linea sale quando la prestazione migliora. Passa sopra un punto per vedere prestazione, luogo e data.</p>'
+      + '<p class="sb-sub">Ogni linea è una specialità; in alto il PB (100%): la linea sale quando la prestazione migliora. Passa sopra un anno per vedere prestazioni, luoghi e date.</p>'
       + '<div class="sb-legenda">' + serie.map(s => `<span><i style="background:${s.colore}"></i>${escapeHtml(s.specialita)}</span>`).join("") + "</div>"
       + '<div class="sb-box" id="sb-box"></div></div>';
   };
