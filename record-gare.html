@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Record nelle gare · Club Azzurro</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .man { border-top: 1px solid var(--line); padding: 18px 0 8px; }
+  .man h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; margin: 0 0 2px; }
+  .man .dove { color: var(--muted); font-size: 0.95rem; margin: 0 0 10px; }
+  .man ul { list-style: none; padding: 0; margin: 0 0 6px; }
+  .man li { padding: 3px 0; font-size: 1rem; }
+  .sigla { display: inline-block; min-width: 2.6em; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; }
+  .sigla.WR { color: var(--wr); } .sigla.RE { color: var(--re); } .sigla.RI { color: var(--ri); } .sigla.MP { color: var(--muted); }
+  .copia { font: inherit; font-size: 0.85rem; border: 1px solid var(--line); background: #fff; padding: 3px 10px; cursor: pointer; }
+  .copia:hover { border-color: var(--azzurro); color: var(--azzurro); }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="wordmark">CLUB <span>AZZURRO</span></div>
+    <nav class="site-nav">
+      <a href="index.html">Atleti</a>
+      <a href="risultati.html">Risultati</a>
+      <a href="gare.html">Gare</a>
+      <a href="radar.html">Radar</a>
+      <a href="risorse.html">Risorse</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Record nelle gare</h1>
+  <p class="page-subtitle">Per ogni manifestazione dell'archivio, dalla più recente, i record italiani, europei e mondiali stabiliti dagli atleti italiani. (Fra ♡)</p>
+
+  <div class="controls">
+    <input type="search" id="search" placeholder="Cerca manifestazione, luogo o atleta…" aria-label="Cerca">
+    <select id="filter-year" aria-label="Filtra per anno"><option value="">Tutti gli anni</option></select>
+  </div>
+  <div class="legend">
+    <span><span class="sigla WR">WR</span> record del mondo</span>
+    <span><span class="sigla RE">RE</span> record europeo</span>
+    <span><span class="sigla RI">RI</span> record italiano</span>
+    <span><span class="sigla MP">MP</span> migliore prestazione italiana</span>
+  </div>
+  <p class="result-count" id="count"></p>
+  <div id="content"><p class="state-msg">Carico i record…</p></div>
+</main>
+
+<footer>Club Azzurro — nazionale italiana di atletica leggera paralimpica</footer>
+
+<script src="js/data.js"></script>
+<script src="js/record-gare.js"></script>
+</body>
+</html>
