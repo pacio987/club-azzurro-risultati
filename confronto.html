@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confronto · Club Azzurro</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .modi { display: inline-flex; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin: 0 0 16px; }
+  .modi button { font-family: 'Barlow', sans-serif; font-size: 0.95rem; font-weight: 600; padding: 9px 16px; border: 0; background: #fff; color: var(--ink); cursor: pointer; }
+  .modi button + button { border-left: 1px solid var(--line); }
+  .modi button.on { background: var(--azzurro); color: #fff; }
+  .controls[hidden] { display: none; }
+  .scelte { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 16px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: 5px 4px 5px 10px; font-size: 0.92rem; }
+  .chip i, .anno i { width: 10px; height: 10px; display: inline-block; }
+  .chip button { border: 0; background: none; font-size: 1.15rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 0 6px; }
+  .chip button:hover { color: var(--danger); }
+  .stagioni-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+  .stagioni-box .lbl { font-size: 0.88rem; color: var(--muted); margin-right: 4px; }
+  .anno { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; background: #fff; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 1.02rem; cursor: pointer; }
+  .anno input { margin: 0; }
+  .anno.on { border-color: var(--ink); }
+  .dett { display: block; font-family: 'Barlow', sans-serif; font-weight: 400; font-size: 0.76rem; color: var(--muted); }
+  th.num-col { text-align: left; }
+  thead th { cursor: default; }
+  #sottoGrafico:empty { display: none; }
+  td.wrap { min-width: 220px; }
+  .nota { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <div class="wordmark">CLUB <span>AZZURRO</span></div>
+    <nav class="site-nav">
+      <a href="index.html">Atleti</a>
+      <a href="risultati.html">Risultati</a>
+      <a href="gare.html">Gare</a>
+      <a href="radar.html">Radar</a>
+      <a href="confronto.html" class="active">Confronto</a>
+      <a href="risorse.html">Risorse</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1 class="page-title">Confronto</h1>
+  <p class="page-subtitle">Due modi per leggere i risultati dell'archivio: più atleti nella stessa specialità, stagione dopo stagione, oppure un atleta e le sue stagioni a confronto nel corso dell'anno.</p>
+
+  <div class="modi" role="tablist">
+    <button type="button" id="tAtleti" class="on">Tra atleti</button>
+    <button type="button" id="tStagioni">Tra stagioni</button>
+  </div>
+
+  <div class="controls" id="ctrlAtleti">
+    <select id="spec" aria-label="Specialità"></select>
+    <select id="aggiungi" aria-label="Aggiungi un atleta" style="flex:1 1 260px"></select>
+  </div>
+  <div class="scelte" id="scelte"></div>
+
+  <div class="controls" id="ctrlStagioni" hidden>
+    <select id="atleta" aria-label="Atleta" style="flex:1 1 260px"></select>
+    <select id="spec2" aria-label="Specialità"></select>
+    <div class="stagioni-box" id="stagioniBox"></div>
+  </div>
+
+  <p class="sb-sub" id="sottoGrafico"></p>
+  <div class="sb-grafico" id="grafico"></div>
+  <div id="risultato"><p class="state-msg">Carico i dati…</p></div>
+  <p class="nota">Sono considerati solo i risultati validi per PB e SB (esclusi, per esempio, quelli con vento irregolare). Le gare indoor sono una specialità a parte. Nel confronto tra atleti ci sono tutti gli atleti dell'archivio, anche fuori dal Club Azzurro. <span id="aggiornato"></span></p>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/confronto.js"></script>
+</body>
+</html>

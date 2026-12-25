@@ -268,3 +268,7 @@ footer {
 .sb-tip-riga { margin-top: 3px; }
 .sb-tip-riga i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
 .sb-tip-luogo { display: block; color: #c9ccd2; margin-left: 15px; font-size: 0.76rem; }
+
+/* ---------- pulsante "Confronta" nella pagina dell'atleta ---------- */
+.btn-confronta { display: inline-block; font-weight: 600; font-size: 0.88rem; color: var(--azzurro); border: 1px solid var(--azzurro); border-radius: 3px; padding: 3px 10px; text-decoration: none; }
+.btn-confronta:hover { background: var(--azzurro); color: #fff; }

@@ -41,6 +41,7 @@
   if (classe) html += `<span>Classe: <strong>${escapeHtml(classe)}</strong></span>`;
   if (sesso) html += `<span>Sesso: <strong>${escapeHtml(sesso)}</strong></span>`;
   if (anno) html += `<span>Anno di nascita: <strong>${escapeHtml(anno)}</strong></span>`;
+  html += `<span><a class="btn-confronta" href="confronto.html?modo=stagioni&nome=${encodeURIComponent(nome)}">Confronta →</a></span>`;
   html += "</p>";
 
   // Personal Best e Season Best (stagione = anno solare attuale): calcolati qui
